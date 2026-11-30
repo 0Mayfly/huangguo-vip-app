@@ -1,3 +1,4 @@
+
 name: Build Android Debug APK
 # workflow_dispatch = 手动点击触发，手机点一下就能打包，不用提交代码
 on:
@@ -19,10 +20,16 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          # flutter-version: '3.24.0' # 项目有固定版本再取消注释修改
+          flutter-version: '3.24.0'
 
-      - name: 安装依赖
-        run: flutter pub get
+      - name: 国内镜像 + 拉依赖
+        run: |
+          export PUB_HOSTED_URL=https://pub.flutter-io.cn
+          export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
+          flutter pub get
+
+      - name: 自动同意安卓SDK证书
+        run: yes | flutter doctor --android-licenses
 
       - name: 构建Debug APK
         run: flutter build apk --debug --split-per-abi

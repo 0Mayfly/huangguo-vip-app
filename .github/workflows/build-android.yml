@@ -14,10 +14,14 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: 配置Flutter（自动拉stable最新，不写死版本）
+      - name: 配置Flutter（stable通道）
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+
+      - name: 自动写入flutter.sdk到local.properties【关键步骤】
+        run: |
+          echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
 
       - name: 国内镜像 + 拉依赖
         run: |

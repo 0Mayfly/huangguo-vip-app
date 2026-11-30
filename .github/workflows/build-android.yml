@@ -1,0 +1,34 @@
+name: Build Android Debug APK
+# workflow_dispatch = 手动点击触发，手机点一下就能打包，不用提交代码
+on:
+  workflow_dispatch:
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取源码
+        uses: actions/checkout@v4
+
+      - name: 配置Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: 配置Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # flutter-version: '3.24.0' # 项目有固定版本再取消注释修改
+
+      - name: 安装依赖
+        run: flutter pub get
+
+      - name: 构建Debug APK
+        run: flutter build apk --debug --split-per-abi
+
+      - name: 上传APK成品
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-Debug-APK
+          path: build/app/outputs/flutter-apk/*.apk
